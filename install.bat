@@ -68,15 +68,22 @@ REM ---- 1. git ----
 where git >nul 2>&1
 if not errorlevel 1 goto git_ok
 if exist "%ProgramFiles%\Git\cmd\git.exe" ( set "PATH=%ProgramFiles%\Git\cmd;%PATH%" & goto git_ok )
+set "MINGIT_DIR=%LOCALAPPDATA%\Programs\MinGit"
+if exist "%MINGIT_DIR%\cmd\git.exe" ( set "PATH=%MINGIT_DIR%\cmd;%PATH%" & goto git_ok )
 where winget >nul 2>&1
-if errorlevel 1 (
-    echo ERROR: git not found. Install from https://git-scm.com/download/win
-    pause & exit /b 1
-)
+if errorlevel 1 goto git_portable
 echo Installing git via winget ...
 winget install --id Git.Git -e --silent --accept-package-agreements --accept-source-agreements
 if exist "%ProgramFiles%\Git\cmd\git.exe" ( set "PATH=%ProgramFiles%\Git\cmd;%PATH%" & goto git_ok )
-echo ERROR: git install failed & pause & exit /b 1
+:git_portable
+REM No winget (e.g. Windows Server, older Windows 10) or it failed: fetch the portable MinGit
+REM from the official Git for Windows release into the user profile. No admin rights needed.
+echo Downloading portable git (MinGit) from git-for-windows on GitHub ...
+powershell -NoProfile -ExecutionPolicy ByPass -Command "$ErrorActionPreference='Stop'; $ProgressPreference='SilentlyContinue'; [Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12; $r=Invoke-RestMethod -UseBasicParsing https://api.github.com/repos/git-for-windows/git/releases/latest; $a=$r.assets | Where-Object { $_.name -match '^MinGit-[0-9.]+-64-bit\.zip$' } | Select-Object -First 1; $z=Join-Path $env:TEMP $a.name; Invoke-WebRequest -UseBasicParsing $a.browser_download_url -OutFile $z; Expand-Archive -Force $z $env:MINGIT_DIR; Remove-Item $z"
+if exist "%MINGIT_DIR%\cmd\git.exe" ( set "PATH=%MINGIT_DIR%\cmd;%PATH%" & goto git_ok )
+echo ERROR: git not found and could not be installed automatically.
+echo        Install it from https://git-scm.com/download/win, then run this command again.
+pause & exit /b 1
 :git_ok
 for /f "tokens=3" %%v in ('git --version') do echo git: %%v
 

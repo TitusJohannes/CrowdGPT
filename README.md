@@ -102,11 +102,13 @@ For Linux/MacOS
 curl -sSL https://raw.githubusercontent.com/Vxtzq/CrowdGPT/main/install.sh | bash
 ```
 
-For Windows
+For Windows: open PowerShell (press the Windows key, type `PowerShell`, press Enter) in a normal, non-administrator window, then paste:
 
 ```
 cmd /c "curl.exe -fsSL -o install.bat https://raw.githubusercontent.com/Vxtzq/CrowdGPT/main/install.bat && install.bat"
 ```
+
+The installer needs git. If it is missing, it installs it for you: with winget where available, otherwise as a portable copy (MinGit) in your user profile, no admin rights needed.
 
 ## 🐳 Docker (Linux - NVIDIA, AMD ROCm, Intel Arc, CPU)
 
